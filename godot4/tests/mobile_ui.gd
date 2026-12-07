@@ -3,6 +3,19 @@ extends SceneTree
 const UI = preload("res://client_ui.gd")
 var failures := 0
 
+class AndroidLanUI extends UI:
+	var lan_required := true
+	var lan_granted := false
+	var requests := 0
+	var connections := 0
+	func _needs_lan_permission() -> bool:
+		return lan_required
+	func _request_lan_permission() -> bool:
+		requests += 1
+		return lan_granted
+	func _connect_with_current_address() -> void:
+		connections += 1
+
 class FakeLink extends RefCounted:
 	var messages: Array = []
 	func send(message: Dictionary) -> Error:
@@ -149,6 +162,29 @@ func _run() -> void:
 	check(not ui.client.authenticated and ui.client.link == null, "backgrounding disconnects and releases remote connection")
 	check(ui.server_picker.visible and not ui.settings_button.visible, "disconnect restores connection settings")
 	ui.queue_free()
+	await process_frame
+	var android := AndroidLanUI.new()
+	root.add_child(android)
+	android.host.text = ""
+	android._connect_pressed()
+	check(android.requests == 0, "empty Android address does not request LAN access")
+	android.host.text = "192.168.0.20"
+	android._connect_pressed()
+	android._connect_pressed()
+	check(android.requests == 1 and android.connections == 0, "LAN prompt blocks connection and duplicate requests")
+	on_request_permissions_result.emit("android.permission.CAMERA", true)
+	check(android.connections == 0, "unrelated permission does not start the connection")
+	on_request_permissions_result.emit(UI.LAN_PERMISSION, false)
+	check(android.connections == 0 and android.status.text.contains("Permissions"), "denial leaves the connection stopped and shows recovery")
+	android._connect_pressed()
+	android.lan_granted = true
+	on_request_permissions_result.emit(UI.LAN_PERMISSION, true)
+	check(android.connections == 1, "grant resumes the requested connection")
+	android.lan_granted = false
+	android.lan_required = false
+	android._connect_pressed()
+	check(android.connections == 2, "older Android and other platforms can still connect without the new permission")
+	android.queue_free()
 	await process_frame
 	print("Mobile UI failures: %d" % failures)
 	quit(0 if failures == 0 else 1)

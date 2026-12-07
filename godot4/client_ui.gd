@@ -2,6 +2,8 @@ extends Control
 
 const RemoteClient = preload("res://addons/godot_remote/client.gd")
 const Discovery = preload("res://addons/godot_remote/discovery.gd")
+const LAN_PERMISSION := "android.permission.ACCESS_LOCAL_NETWORK"
+var _waiting_for_lan_permission := false
 var discovery := Discovery.new()
 var server_picker := OptionButton.new()
 var discovery_status := Label.new()
@@ -30,6 +32,8 @@ var license_panel := PanelContainer.new()
 var _license_margin := MarginContainer.new()
 
 func _ready() -> void:
+	if _needs_lan_permission():
+		get_tree().on_request_permissions_result.connect(_on_lan_permission_result)
 	add_child(client)
 	DisplayServer.screen_set_keep_on(true)
 	if OS.has_feature("mobile"):
@@ -244,13 +248,44 @@ func _show_settings(show_panel: bool) -> void:
 	get_viewport().gui_release_focus()
 	DisplayServer.virtual_keyboard_hide()
 
+func _needs_lan_permission() -> bool:
+	if OS.get_name() != "Android":
+		return false
+	var version = JavaClassWrapper.wrap("android.os.Build$VERSION")
+	return version != null and int(version.SDK_INT) >= 37
+
+func _request_lan_permission() -> bool:
+	return OS.request_permission(LAN_PERMISSION)
+
+func _on_lan_permission_result(permission: String, granted: bool) -> void:
+	if permission != LAN_PERMISSION or not _waiting_for_lan_permission:
+		return
+	_waiting_for_lan_permission = false
+	if granted:
+		# Revalidate the current address in case it changed during the prompt.
+		_connect_pressed()
+	else:
+		status.text = "To connect to your Mac/PC, allow Nearby devices in Android Settings → Apps → SHINRIYO Remote for Godot 4 → Permissions."
+		connect_button.disabled = false
+
 func _connect_pressed() -> void:
+	if _waiting_for_lan_permission:
+		return
 	if "://" in host.text:
 		status.text = "Use your Mac/PC local IP address, not a web URL."
 		return
 	if host.text.strip_edges().is_empty():
 		status.text = "Enter the Mac/PC IP address or hostname first."
 		return
+	if _needs_lan_permission():
+		_waiting_for_lan_permission = true
+		if not _request_lan_permission():
+			status.text = "Allow local network access to connect."
+			return
+		_waiting_for_lan_permission = false
+	_connect_with_current_address()
+
+func _connect_with_current_address() -> void:
 	var saved := ConfigFile.new()
 	saved.set_value("connection", "host", host.text.strip_edges())
 	saved.set_value("connection", "port", int(port.value))
