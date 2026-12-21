@@ -67,6 +67,10 @@ func _drop() -> void:
 		client_disconnected.emit()
 
 func _process(delta: float) -> void:
+	# Retire a closed connection before accepting a replacement. Otherwise a
+	# reconnect arriving in the same frame as the old close is discarded.
+	if link and not _poll_link():
+		_drop()
 	if listener.is_connection_available():
 		var stream := listener.take_connection()
 		if link:
@@ -76,7 +80,7 @@ func _process(delta: float) -> void:
 			_last_received = Time.get_ticks_msec()
 	if not link:
 		return
-	if link.poll() != StreamPeerTCP.STATUS_CONNECTED or Time.get_ticks_msec() - _last_received > (10000 if authenticated else 3000):
+	if not _poll_link():
 		_drop()
 		return
 	for message in link.receive():
@@ -87,6 +91,12 @@ func _process(delta: float) -> void:
 	if authenticated and capture_enabled and not _frame_pending and not _capturing and _elapsed >= 1.0 / clampi(fps, 1, 60):
 		_elapsed = 0.0
 		_capture()
+
+func _poll_link() -> bool:
+	var link_status: int = link.poll()
+	if Time.get_ticks_msec() - _last_received > (10000 if authenticated else 3000):
+		return false
+	return link_status == StreamPeerTCP.STATUS_CONNECTED
 
 func _handle(message: Dictionary) -> void:
 	_last_received = Time.get_ticks_msec()

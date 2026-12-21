@@ -2,6 +2,7 @@
 """Link the local Bonjour Swift package and attach Godot lifecycle hooks."""
 import os
 from pathlib import Path
+import plistlib
 import sys
 root = Path(__file__).resolve().parents[1]
 export = Path(sys.argv[1])
@@ -48,3 +49,12 @@ if package_id not in settings:
 project.write_text(settings)
 swift.write_text(swift.read_text().split(marker)[0])
 cpp.write_text(source)
+
+# Godot's stock template requires fullscreen. Allow the iOS 27 window to
+# resize across the outer and inner displays, as well as iPad windows.
+info = export / (export.name + "-Info.plist")
+with info.open("rb") as stream:
+    plist = plistlib.load(stream)
+plist.pop("UIRequiresFullScreen", None)
+with info.open("wb") as stream:
+    plistlib.dump(plist, stream, sort_keys=False)

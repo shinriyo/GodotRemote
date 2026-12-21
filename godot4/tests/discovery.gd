@@ -29,6 +29,13 @@ func _run() -> void:
 	invalid.port = 99999
 	discovery.accept_snapshot(JSON.stringify({"protocol": 1, "servers": [first, first, invalid, {}]}).to_utf8_buffer())
 	check(discovery._servers.size() == 1, "invalid endpoints and duplicates filtered")
+	var geometry := {"size": [660, 950], "safe": [0.0, 0.05, 1.0, 0.9], "reserved": [[0.49, 0.0, 0.02, 1.0]]}
+	var geometry_changes: Array = []
+	discovery.window_geometry_changed.connect(func(value): geometry_changes.append(value))
+	var snapshot := JSON.stringify({"protocol": 1, "servers": [first], "window_geometry": geometry}).to_utf8_buffer()
+	discovery.accept_snapshot(snapshot)
+	discovery.accept_snapshot(snapshot)
+	check(geometry_changes.size() == 1 and geometry_changes[0] == JSON.parse_string(snapshot.get_string_from_utf8()).window_geometry, "window geometry received once when changed")
 	var ui := UI.new()
 	root.add_child(ui)
 	ui._servers_changed([first, second])
@@ -44,6 +51,7 @@ func _run() -> void:
 	discovery._last_packet = Time.get_ticks_msec() - 6000
 	discovery._process(0)
 	check(discovery._servers.is_empty(), "stale native bridge results expire")
+	check(geometry_changes.size() == 2 and geometry_changes[1].is_empty(), "stale window geometry expires")
 	discovery.queue_free()
 	ui.queue_free()
 	await process_frame
