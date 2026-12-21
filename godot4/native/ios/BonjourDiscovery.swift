@@ -24,7 +24,9 @@ final class RemoteBonjour: NSObject, NetServiceBrowserDelegate, NetServiceDelega
         socketFD = socket(AF_INET, SOCK_DGRAM, 0)
         browser.delegate = self
         browser.searchForServices(ofType: "_godotremote._tcp.", inDomain: "local.")
-        timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in self?.sendSnapshot() }
+        let snapshotTimer = Timer(timeInterval: 0.25, repeats: true) { [weak self] _ in self?.sendSnapshot() }
+        timer = snapshotTimer
+        RunLoop.main.add(snapshotTimer, forMode: .common)
         #if canImport(UIKit)
         NotificationCenter.default.addObserver(self, selector: #selector(resume), name: UIApplication.didBecomeActiveNotification, object: nil)
         #endif
@@ -99,7 +101,13 @@ final class RemoteBonjour: NSObject, NetServiceBrowserDelegate, NetServiceDelega
     private func sendSnapshot() {
         guard socketFD >= 0 else { return }
         let rows = endpoints.keys.sorted().compactMap { endpoints[$0] }
-        guard let data = try? JSONSerialization.data(withJSONObject: ["protocol": 1, "state": state, "servers": rows]), data.count <= 16384 else { return }
+        var snapshot: [String: Any] = ["protocol": 1, "state": state, "servers": rows]
+        #if canImport(UIKit)
+        if let geometry = windowGeometry() {
+            snapshot["window_geometry"] = geometry
+        }
+        #endif
+        guard let data = try? JSONSerialization.data(withJSONObject: snapshot), data.count <= 16384 else { return }
         var target = sockaddr_in()
         target.sin_len = UInt8(MemoryLayout<sockaddr_in>.size)
         target.sin_family = sa_family_t(AF_INET)
@@ -113,6 +121,40 @@ final class RemoteBonjour: NSObject, NetServiceBrowserDelegate, NetServiceDelega
             }
         }
     }
+
+    #if canImport(UIKit)
+    // All coordinates are local to the live app window and normalized to its bounds.
+    // Godot converts these values to its current logical viewport after a resize.
+    private func windowGeometry() -> [String: Any]? {
+        guard let window = UIApplication.shared.connectedScenes
+            .compactMap({ $0 as? UIWindowScene })
+            .filter({ $0.activationState == .foregroundActive || $0.activationState == .foregroundInactive })
+            .compactMap({ $0.windows.first(where: { $0.isKeyWindow }) })
+            .first else { return nil }
+        let bounds = window.bounds
+        guard bounds.width > 0, bounds.height > 0 else { return nil }
+        func normalized(_ rect: CGRect) -> [CGFloat] {
+            [(rect.minX - bounds.minX) / bounds.width,
+             (rect.minY - bounds.minY) / bounds.height,
+             rect.width / bounds.width, rect.height / bounds.height]
+        }
+        var reserved: [[CGFloat]] = []
+        if #available(iOS 27.1, *) {
+            for kind: UIView.ReservedRegion.Kind in [.occlusion, .division] {
+                for region in window.reservedRegions(kind: kind) where region.isActive {
+                    // A zero-width/height division is still a fold separating two panes.
+                    let frame = region.frame.insetBy(dx: region.frame.width == 0 ? -0.5 : 0,
+                                                     dy: region.frame.height == 0 ? -0.5 : 0)
+                    let clipped = bounds.intersection(frame)
+                    if !clipped.isEmpty { reserved.append(normalized(clipped)) }
+                }
+            }
+        }
+        return ["size": [bounds.width, bounds.height],
+                "safe": normalized(window.safeAreaLayoutGuide.layoutFrame),
+                "reserved": reserved]
+    }
+    #endif
 }
 
 @_cdecl("godot_remote_bonjour_start")

@@ -2,6 +2,7 @@ extends Node
 
 signal servers_changed(servers: Array)
 signal status_changed(message: String)
+signal window_geometry_changed(geometry: Dictionary)
 
 const BRIDGE_PORT := 22767
 const TIMEOUT_MSEC := 5000
@@ -9,6 +10,7 @@ var _socket := PacketPeerUDP.new()
 var _servers: Array = []
 var _last_packet := 0
 var _state := ""
+var _geometry := {}
 
 func _ready() -> void:
 	if not OS.has_feature("ios"):
@@ -38,6 +40,7 @@ func _process(_delta: float) -> void:
 		accept_snapshot(packet)
 	if Time.get_ticks_msec() - _last_packet > TIMEOUT_MSEC:
 		_update_servers([])
+		_update_geometry({})
 		_status("No discovery response. Check Local Network permission or enter an address.")
 
 func accept_snapshot(packet: PackedByteArray) -> void:
@@ -69,6 +72,8 @@ func accept_snapshot(packet: PackedByteArray) -> void:
 		seen[item.id] = true
 		entries.append({"id": item.id, "name": item.name, "host": item.host, "port": int(item.port)})
 	_last_packet = Time.get_ticks_msec()
+	var geometry: Variant = value.get("window_geometry", {})
+	_update_geometry(geometry if geometry is Dictionary else {})
 	_update_servers(entries)
 	if value.get("state") == "unavailable":
 		_status("Discovery unavailable. Check Local Network permission or enter an address.")
@@ -81,6 +86,11 @@ func _update_servers(entries: Array) -> void:
 	if entries != _servers:
 		_servers = entries
 		servers_changed.emit(_servers.duplicate(true))
+
+func _update_geometry(geometry: Dictionary) -> void:
+	if geometry != _geometry:
+		_geometry = geometry
+		window_geometry_changed.emit(geometry)
 
 func _status(message: String) -> void:
 	if message != _state:

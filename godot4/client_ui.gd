@@ -15,7 +15,15 @@ var password := LineEdit.new()
 var _paste_target: LineEdit
 var connect_button := Button.new()
 var _active_pointers := {}
+var _active_keys := {}
+var _window_geometry := {}
+var _last_layout := Rect2()
+var _last_viewport_size := Vector2.ZERO
+var _form_rows: Array[BoxContainer] = []
+var _field_rows: Array[BoxContainer] = []
 var _safe_margin := MarginContainer.new()
+var _settings_scroll := ScrollContainer.new()
+var _settings_column := VBoxContainer.new()
 var settings_button := Button.new()
 var _settings_controls: Array[Control] = []
 var license_panel := PanelContainer.new()
@@ -31,8 +39,15 @@ func _ready() -> void:
 	_safe_margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var layout := VBoxContainer.new()
 	_safe_margin.add_child(layout)
-	get_viewport().size_changed.connect(_update_safe_area)
+	get_viewport().size_changed.connect(_viewport_resized)
 	_update_safe_area.call_deferred()
+	_settings_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_settings_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	_settings_scroll.follow_focus = true
+	layout.add_child(_settings_scroll)
+	_settings_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_settings_scroll.add_child(_settings_column)
+	_settings_column.minimum_size_changed.connect(_update_safe_area.call_deferred)
 	server_picker.custom_minimum_size.y = 48
 	server_picker.fit_to_longest_item = false
 	server_picker.clip_text = true
@@ -40,16 +55,18 @@ func _ready() -> void:
 	server_picker.add_item("Find a running game…")
 	server_picker.disabled = true
 	server_picker.item_selected.connect(_server_selected)
-	server_picker.get_popup().about_to_popup.connect(_refresh_server_labels)
-	layout.add_child(server_picker)
+	server_picker.get_popup().about_to_popup.connect(_fit_server_popup)
+	_settings_column.add_child(server_picker)
 	discovery_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	layout.add_child(discovery_status)
+	_settings_column.add_child(discovery_status)
 	discovery.servers_changed.connect(_servers_changed)
 	discovery.status_changed.connect(func(message): discovery_status.text = message)
+	discovery.window_geometry_changed.connect(_window_geometry_changed)
 	add_child(discovery)
 	var toolbar := VBoxContainer.new()
-	layout.add_child(toolbar)
-	var host_row := HBoxContainer.new()
+	_settings_column.add_child(toolbar)
+	var host_row := BoxContainer.new()
+	_form_rows.append(host_row)
 	toolbar.add_child(host_row)
 	var host_label := Label.new()
 	host_label.text = "Host"
@@ -60,12 +77,17 @@ func _ready() -> void:
 	host.text = "" if OS.has_feature("mobile") else "127.0.0.1"
 	host.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	host.focus_entered.connect(func(): _paste_target = host)
-	host_row.add_child(host)
+	var host_field := BoxContainer.new()
+	host_field.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_field_rows.append(host_field)
+	host_row.add_child(host_field)
+	host_field.add_child(host)
 	var host_paste_button := Button.new()
 	host_paste_button.text = "Paste"
 	host_paste_button.pressed.connect(func(): _paste_into_field(host))
-	host_row.add_child(host_paste_button)
-	var port_row := HBoxContainer.new()
+	host_field.add_child(host_paste_button)
+	var port_row := BoxContainer.new()
+	_form_rows.append(port_row)
 	toolbar.add_child(port_row)
 	var port_label := Label.new()
 	port_label.text = "Port"
@@ -77,7 +99,8 @@ func _ready() -> void:
 	port.custom_minimum_size.x = 110
 	port.get_line_edit().virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_NUMBER
 	port_row.add_child(port)
-	var password_row := HBoxContainer.new()
+	var password_row := BoxContainer.new()
+	_form_rows.append(password_row)
 	toolbar.add_child(password_row)
 	var password_label := Label.new()
 	password_label.text = "Password"
@@ -88,7 +111,13 @@ func _ready() -> void:
 	password.secret = true
 	password.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	password.focus_entered.connect(func(): _paste_target = password)
-	password_row.add_child(password)
+	var password_field := BoxContainer.new()
+	password_field.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_field_rows.append(password_field)
+	password_row.add_child(password_field)
+	password_field.add_child(password)
+	var password_actions := HBoxContainer.new()
+	password_field.add_child(password_actions)
 	var password_visibility_button := Button.new()
 	var eye_icon: Texture2D = load("res://eye.svg")
 	var eye_off_icon: Texture2D = load("res://eye_off.svg")
@@ -99,11 +128,11 @@ func _ready() -> void:
 		password.secret = not password.secret
 		password_visibility_button.icon = eye_icon if password.secret else eye_off_icon
 	)
-	password_row.add_child(password_visibility_button)
+	password_actions.add_child(password_visibility_button)
 	var password_paste_button := Button.new()
 	password_paste_button.text = "Paste"
 	password_paste_button.pressed.connect(func(): _paste_into_field(password))
-	password_row.add_child(password_paste_button)
+	password_actions.add_child(password_paste_button)
 	var action_row := HBoxContainer.new()
 	toolbar.add_child(action_row)
 	connect_button.text = "Connect"
@@ -130,13 +159,13 @@ func _ready() -> void:
 	licenses_button.pressed.connect(func(): license_panel.show(); get_viewport().gui_release_focus())
 	status.text = "Enter the Mac/PC IP address or a public hostname."
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	layout.add_child(status)
+	_settings_column.add_child(status)
 	screen.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	screen.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	screen.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	screen.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layout.add_child(screen)
-	layout.add_child(licenses_button)
+	_settings_column.add_child(licenses_button)
 	_settings_controls.assign([server_picker, discovery_status, toolbar, status, licenses_button])
 	settings_button.text = "Settings"
 	settings_button.custom_minimum_size = Vector2(96, 48)
@@ -161,6 +190,7 @@ func _ready() -> void:
 		status.text = reason
 		screen.texture = null
 		_active_pointers.clear()
+		_active_keys.clear()
 		disconnect_button.hide()
 		connect_button.show()
 		connect_button.disabled = false
@@ -204,8 +234,10 @@ func _build_license_panel() -> void:
 
 
 func _show_settings(show_panel: bool) -> void:
+	_release_remote_input()
 	for control in _settings_controls:
 		control.visible = show_panel
+	_settings_scroll.visible = show_panel
 	_update_safe_area()
 	settings_button.visible = client.authenticated
 	settings_button.text = "Hide" if show_panel else "Settings"
@@ -244,7 +276,7 @@ func _frame_received(image: Image) -> void:
 	status.text = "Connected — %d × %d" % [image.get_width(), image.get_height()]
 
 func _image_rect() -> Rect2:
-	if not screen.texture:
+	if not screen.texture or screen.size.x <= 0 or screen.size.y <= 0:
 		return Rect2()
 	var image_size := screen.texture.get_size()
 	var factor := minf(screen.size.x / image_size.x, screen.size.y / image_size.y)
@@ -259,6 +291,8 @@ func _input(event: InputEvent) -> void:
 	if license_panel.visible or not client.authenticated or not screen.texture:
 		return
 	var rect := _image_rect()
+	if not rect.has_area():
+		return
 	var pointer := ""
 	if event is InputEventScreenTouch or event is InputEventScreenDrag:
 		pointer = "touch:%s" % event.index
@@ -268,7 +302,11 @@ func _input(event: InputEvent) -> void:
 		if event.pressed:
 			if (settings_button.visible and settings_button.get_global_rect().has_point(event.position)) or not rect.has_point(event.position):
 				return
-			_active_pointers[pointer] = true
+			if client.send_input(event, rect) != OK:
+				return
+			_remember_pointer(pointer, event, rect)
+			get_viewport().set_input_as_handled()
+			return
 		elif not _active_pointers.has(pointer):
 			return
 		else:
@@ -276,34 +314,172 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventScreenDrag:
 		if not _active_pointers.has(pointer):
 			return
+		_remember_pointer(pointer, event, rect)
 	elif event is InputEventMouseMotion:
 		if _active_pointers.is_empty() and ((settings_button.visible and settings_button.get_global_rect().has_point(event.position)) or not rect.has_point(event.position)):
 			return
-	elif event is InputEventKey:
-		if get_viewport().gui_get_focus_owner() != null:
+		if _active_pointers.is_empty() and event.button_mask != 0:
 			return
+		for key in _active_pointers:
+			if key.begins_with("mouse:"):
+				_remember_pointer(key, event, rect)
+	elif event is InputEventKey:
+		var key := "%s:%s" % [event.keycode, event.physical_keycode]
+		if event.pressed and get_viewport().gui_get_focus_owner() != null:
+			return
+		if event.pressed:
+			_active_keys[key] = event.duplicate()
+		elif not _active_keys.has(key):
+			return
+		else:
+			_active_keys.erase(key)
 	else:
 		return
 	client.send_input(event, rect)
 	get_viewport().set_input_as_handled()
 
+func _remember_pointer(pointer: String, event: InputEvent, rect: Rect2) -> void:
+	if not rect.has_area():
+		return
+	var release: InputEvent
+	if event is InputEventScreenDrag or event is InputEventMouseMotion:
+		release = _active_pointers[pointer]
+	else:
+		release = event.duplicate()
+	release.position = ((event.position - rect.position) / rect.size).clamp(Vector2.ZERO, Vector2.ONE)
+	_active_pointers[pointer] = release
+
+func _release_remote_input() -> void:
+	# Release at the previous normalized position, even if the viewport has
+	# already changed or the new stream rectangle hasn't been laid out yet.
+	for event in _active_pointers.values() + _active_keys.values():
+		event.pressed = false
+		client.send_input(event, Rect2(Vector2.ZERO, Vector2.ONE))
+	_active_pointers.clear()
+	_active_keys.clear()
+
+func _viewport_resized() -> void:
+	_release_remote_input()
+	_update_safe_area.call_deferred()
+	_refresh_server_labels.call_deferred()
+
+func _window_geometry_changed(geometry: Dictionary) -> void:
+	_window_geometry = geometry
+	_update_safe_area()
+
+func _process(_delta: float) -> void:
+	# Native safe areas may change without a viewport resize (fold or camera).
+	if OS.has_feature("mobile"):
+		_update_safe_area()
+
 func _update_safe_area() -> void:
+	# The native bridge provides the current window size in UIKit points. Keep
+	# 48pt controls usable on both displays instead of magnifying them when the
+	# device unfolds. The original scale remains the fallback for older builds.
+	var native_size := _matching_native_size(size, _window_geometry)
+	if OS.has_feature("ios") and native_size != Vector2.ZERO:
+		var point_size := Vector2i(native_size.round())
+		if get_window().content_scale_size != point_size:
+			get_window().content_scale_size = point_size
 	var insets := Vector4.ZERO
 	if OS.has_feature("mobile"):
 		var safe := Rect2(DisplayServer.get_display_safe_area())
 		var window_size := Vector2(DisplayServer.window_get_size())
 		insets = safe_area_insets(safe, window_size, size)
-	_license_margin.add_theme_constant_override("margin_left", int(insets.x) + 24)
-	_license_margin.add_theme_constant_override("margin_top", int(insets.y) + 24)
-	_license_margin.add_theme_constant_override("margin_right", int(insets.z) + 24)
-	_license_margin.add_theme_constant_override("margin_bottom", int(insets.w) + 24)
+	var usable := Rect2(Vector2(insets.x, insets.y), size - Vector2(insets.x + insets.z, insets.y + insets.w))
+	usable = usable_window_rect(size, usable, _window_geometry)
+	if usable != _last_layout or size != _last_viewport_size:
+		_release_remote_input()
+		_last_layout = usable
+		_last_viewport_size = size
+		# PopupWindow coordinates are independent of the content pane.
+		# Close an open picker before moving it to the new display/pane.
+		server_picker.get_popup().hide()
+		_refresh_server_labels()
+		var form_width := usable.size.x - 32
+		for row in _form_rows:
+			row.vertical = form_width < 340
+		for row in _field_rows:
+			row.vertical = form_width < 230
+	insets = Vector4(usable.position.x, usable.position.y, size.x - usable.end.x, size.y - usable.end.y)
+	var license_padding := 12 if usable.size.x < 340 else 24
+	_set_margins(_license_margin, insets, license_padding, license_padding)
 	var padding := 8 if server_picker.visible else 0
-	_safe_margin.add_theme_constant_override("margin_left", int(insets.x) + padding)
-	_safe_margin.add_theme_constant_override("margin_top", int(insets.y) + (60 if server_picker.visible and client.authenticated else padding))
-	_safe_margin.add_theme_constant_override("margin_right", int(insets.z) + padding)
-	_safe_margin.add_theme_constant_override("margin_bottom", int(insets.w) + padding)
+	var top_padding := 60 if server_picker.visible and client.authenticated else padding
+	_set_margins(_safe_margin, insets, padding, top_padding)
+	var available_height := maxf(0, usable.size.y - top_padding - padding - 8)
+	var settings_height := minf(_settings_column.get_combined_minimum_size().y, available_height)
+	if _settings_scroll.custom_minimum_size.y != settings_height:
+		_settings_scroll.custom_minimum_size.y = settings_height
 
-	settings_button.position = Vector2(size.x - insets.z - 104, insets.y + 8)
+	settings_button.position = Vector2(usable.end.x - settings_button.size.x - 8, usable.position.y + 8)
+
+func _set_margins(container: MarginContainer, insets: Vector4, padding: int, top_padding: int) -> void:
+	var values := [int(ceil(insets.x)) + padding, int(ceil(insets.y)) + top_padding,
+		int(ceil(insets.z)) + padding, int(ceil(insets.w)) + padding]
+	var edges := ["margin_left", "margin_top", "margin_right", "margin_bottom"]
+	for index in edges.size():
+		if container.get_theme_constant(edges[index]) != values[index]:
+			container.add_theme_constant_override(edges[index], values[index])
+
+static func usable_window_rect(logical_size: Vector2, fallback: Rect2, geometry: Dictionary) -> Rect2:
+	if _matching_native_size(logical_size, geometry) == Vector2.ZERO:
+		return fallback
+	var safe := _normalized_rect(geometry.get("safe"), logical_size)
+	if not safe.has_area():
+		return fallback
+	return _largest_usable_pane(safe, logical_size, geometry.get("reserved", []))
+
+static func _matching_native_size(logical_size: Vector2, geometry: Dictionary) -> Vector2:
+	var native_size: Variant = geometry.get("size")
+	if not native_size is Array or native_size.size() != 2:
+		return Vector2.ZERO
+	for value in native_size:
+		if not (value is float or value is int) or not is_finite(float(value)) or value <= 0:
+			return Vector2.ZERO
+	if logical_size.x <= 0 or logical_size.y <= 0:
+		return Vector2.ZERO
+	# Ignore a snapshot from the previous display while the OS is resizing.
+	if absf((float(native_size[0]) / float(native_size[1])) / (logical_size.x / logical_size.y) - 1.0) > 0.03:
+		return Vector2.ZERO
+	return Vector2(native_size[0], native_size[1])
+
+static func _largest_usable_pane(safe: Rect2, logical_size: Vector2, reserved: Variant) -> Rect2:
+	var panes: Array[Rect2] = [safe]
+	if reserved is Array:
+		for raw in reserved.slice(0, 8):
+			var region := _normalized_rect(raw, logical_size)
+			if not region.has_area():
+				continue
+			region = region.grow(1.0)
+			var next: Array[Rect2] = []
+			for pane in panes:
+				var cut := pane.intersection(region)
+				if not cut.has_area():
+					next.append(pane)
+					continue
+				# The usable areas on each side of any hinge or occlusion.
+				for part in [
+					Rect2(pane.position, Vector2(cut.position.x - pane.position.x, pane.size.y)),
+					Rect2(Vector2(cut.end.x, pane.position.y), Vector2(pane.end.x - cut.end.x, pane.size.y)),
+					Rect2(pane.position, Vector2(pane.size.x, cut.position.y - pane.position.y)),
+					Rect2(Vector2(pane.position.x, cut.end.y), Vector2(pane.size.x, pane.end.y - cut.end.y))]:
+					if part.has_area():
+						next.append(part)
+			panes = next
+	var largest := Rect2()
+	for pane in panes:
+		if pane.get_area() > largest.get_area():
+			largest = pane
+	return largest if largest.has_area() else safe
+
+static func _normalized_rect(raw: Variant, logical_size: Vector2) -> Rect2:
+	if not raw is Array or raw.size() != 4:
+		return Rect2()
+	for value in raw:
+		if not (value is float or value is int) or not is_finite(float(value)):
+			return Rect2()
+	return Rect2(Vector2(raw[0], raw[1]) * logical_size, Vector2(raw[2], raw[3]) * logical_size).intersection(Rect2(Vector2.ZERO, logical_size))
 
 static func safe_area_insets(safe: Rect2, window_size: Vector2, logical_size: Vector2) -> Vector4:
 	if window_size.x <= 0 or window_size.y <= 0 or not safe.has_area():
@@ -314,6 +490,7 @@ static func safe_area_insets(safe: Rect2, window_size: Vector2, logical_size: Ve
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_PAUSED:
+		_release_remote_input()
 		client.disconnect_from_host("Disconnected while app is in background")
 
 func _servers_changed(servers: Array) -> void:
@@ -342,7 +519,7 @@ func _server_label(entry: Dictionary) -> String:
 	var label: String = entry.name
 	var font := server_picker.get_theme_font("font")
 	var font_size := server_picker.get_theme_font_size("font_size")
-	var max_width := maxf(80.0, get_viewport().get_visible_rect().size.x - 100.0)
+	var max_width := maxf(40.0, _last_layout.size.x - 100.0)
 	if font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x <= max_width:
 		return label
 	while label.length() > 1 and font.get_string_size(label + "…", HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > max_width:
@@ -352,3 +529,19 @@ func _server_label(entry: Dictionary) -> String:
 func _refresh_server_labels() -> void:
 	for index in _discovered.size():
 		server_picker.set_item_text(index + 1, _server_label(_discovered[index]))
+
+func _fit_server_popup() -> void:
+	_refresh_server_labels()
+	# iOS uses embedded popup windows. Limit the list to the current pane so
+	# selecting a server never requires touching across the active hinge.
+	if get_viewport().gui_embed_subwindows and _last_layout.has_area():
+		var popup := server_picker.get_popup()
+		popup.max_size = Vector2i(_last_layout.size.floor())
+		_clamp_server_popup.call_deferred()
+
+func _clamp_server_popup() -> void:
+	var popup := server_picker.get_popup()
+	if popup.visible:
+		var minimum := Vector2i(_last_layout.position.ceil())
+		var maximum := Vector2i(_last_layout.end.floor()) - popup.size
+		popup.position = popup.position.clamp(minimum, maximum.max(minimum))
