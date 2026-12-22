@@ -73,6 +73,14 @@ iPhoneから接続する場合の `127.0.0.1` はiPhone自身を指すため、M
 
 縦・横画面のセーフエリアを考慮し、接続操作のタップ領域を確保しています。接続先アドレスとポートは端末に保存しますが、パスワードは保存しません。アプリをバックグラウンドにすると切断し、Mac側の入力が押されたまま残らないようにします。復帰時はConnectで再接続してください。
 
+### iPhone Duo
+
+外側画面、全開した内側画面、半開きの状態に対応します。画面のサイズ変更に合わせて接続画面とゲーム映像を配置し、折り目やカメラなどの予約領域を避けます。ゲームの接続を維持し、画面切り替え時に押下中のタッチやキーを解除します。狭い領域では入力欄の配置を変更し、設定をスクロールできます。
+
+iOS 27.1以降の予約領域APIを使用するため、Xcode 27.1以降のSDKで `scripts/export_ios.sh` を実行してください。旧iOSでは従来のセーフエリアを使用します。
+
+iPhone Duo Simulatorで、外側画面・全開・半開き・回転・外側画面への復帰を検証しました。実機での検証は未実施です。
+
 ### 再ビルドと開発用インストール
 
 MacにXcodeとGodot 4.7.2のiOSエクスポートテンプレートが必要です。
@@ -81,7 +89,7 @@ MacにXcodeとGodot 4.7.2のiOSエクスポートテンプレートが必要で�
 sh scripts/export_ios.sh
 ```
 
-このスクリプトはXcodeプロジェクトへSwift製のBonjour検出ヘルパーを組み込み、署名なし実機用アプリを `build/` に生成します。**自動検出を含める場合は、このスクリプトでビルドしてください。Godotのエクスポートのみではネイティブヘルパーは入りません。**Appleへのプロビジョニング更新は行いません。
+このスクリプトはXcodeプロジェクトへ `native/ios` のローカルSwiftパッケージを登録し、Bonjour自動検出とiPhone Duo対応を含む署名なし実機用アプリを `build/` に生成します。自動検出とDuo対応を含めるには、このスクリプトでビルドしてください。Appleへのプロビジョニング更新は行いません。
 
 既存の対象端末入り開発用プロファイルと、Keychainにある有効な署名証明書を使う場合:
 
@@ -134,7 +142,7 @@ GodotRemote.send_user_data("score", 100)
 | カスタム入力シーン転送、旧通知／統計UI、旧API互換 | 未移植 |
 | iPhone用アプリ | ARM64ビルド・開発用署名・iPhone 15 Pro Maxへのインストールとデモの実操作を確認 |
 | iPhone向けUI | 最大表示・設定切替・入力分離を含む24項目をヘッドレス検証。実機縦画面で長いゲーム名の表示・選択・接続を確認 |
-| App Store公開 | iOS 4.0.0を2026-11-13に日本ストアで確認。[公開情報とソース版の注意点](releases/2026-11-13.md) |
+| ストア公開 | 4.0.1のApp Store・Google Play掲載を2026-11-16の[公開記録](https://github.com/shinriyo/GodotRemote/releases/tag/v4.0.1)で確認。4.0.2はGitHubソースリリース |
 
 ## ヘッドレス検証
 
@@ -172,4 +180,4 @@ iPhone 15 Pro MaxとMac上のGodot 4.7.2デモで、Bonjour一覧からの選択
 
 有料版はアプリの購入であり、寄付を募る仕組みではありません。無料のソース配布にも元作者の著作権表記とライセンスを保持します。
 
-iOS 4.0.0は[App Store](https://apps.apple.com/jp/app/shinriyo-remote-for-godot-4/id6824852108)で公開されています。日本価格は買い切り500円です。このリポジトリのソースタグは配布IPAと同一ソースであることを保証するものではありません。[リリースノート](releases/2026-11-13.md)を参照してください。
+4.0.1は[App Store](https://apps.apple.com/jp/app/shinriyo-remote-for-godot-4/id6824852108)および[Google Play](https://play.google.com/store/apps/details?id=org.godotremote.client4)での公開記録があります。4.0.2はGitHubで配布するソースです。[GitHubリリース](https://github.com/shinriyo/GodotRemote/releases)を参照してください。サーバーは4.0.1と同じTCP方式で接続できます。
