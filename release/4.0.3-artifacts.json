@@ -1,0 +1,61 @@
+{
+  "version": "4.0.3",
+  "source_commit": "8aa180538dbb4af12b51fe61367ad7718873d164",
+  "branch": "codex/release-4.0.3",
+  "source_repository": "https://github.com/shinriyo/GodotRemote",
+  "build_source": "clean release worktree; Godot generated imports and Android template ignored",
+  "android": {
+    "package": "org.godotremote.client4",
+    "versionCode": 4,
+    "versionName": "4.0.3",
+    "minSdk": 24,
+    "targetSdk": 37,
+    "compileSdk": 37,
+    "permission": "android.permission.ACCESS_LOCAL_NETWORK",
+    "artifact": {
+      "path": "/Users/shinriyo/development/godot_proj/GodotRemote/godot4/build/releases/4.0.3/SHINRIYO-Remote-4.0.3-4.aab",
+      "size": 55154349,
+      "sha256": "025bcbd10497518cb7806ca39d23aabbfbe0d74f224ea465e0270057f58e04b7",
+      "custody": "local-only; external backup unverified"
+    },
+    "signing_certificate_sha256": "F5:A5:17:53:3B:10:10:E7:09:96:95:87:3B:6B:A1:FF:83:AE:60:88:0B:DD:31:7B:5D:CA:54:7D:9E:6A:01:D4",
+    "track": "production",
+    "submission": "2026-12-23 JST: Play Console accepted review submission; under Changes in review with quick checks still running. Managed publishing off, full rollout requested.",
+    "publication": "not yet confirmed",
+    "console": "https://play.google.com/console/u/0/developers/8724888411661161624/app/4976036389070439774/publishing",
+    "warnings": [
+      "Optional deobfuscation file and native debug symbols absent."
+    ],
+    "runtime_validation": "Android 17 emulator crashed twice during boot (mprotect denied, QEMU hangs); APK installation did not complete."
+  },
+  "ios": {
+    "bundle": "com.shinriyo.godotremote4",
+    "build": "1",
+    "minimumOS": "15.0",
+    "localizations": [
+      "en",
+      "ja",
+      "zh-Hans",
+      "ko",
+      "vi"
+    ],
+    "team": "R8W4W3W2S5",
+    "artifact": {
+      "path": "/Users/shinriyo/development/godot_proj/GodotRemote/godot4/build/releases/4.0.3/SHINRIYO-Remote-4.0.3-1.ipa",
+      "size": 29169625,
+      "sha256": "41d463ee6d3180a03b44347a6e6c64c55a10edb6ff9749e17c5cd0e67f1417f5",
+      "custody": "local-only; external backup unverified"
+    },
+    "upload": "2026-12-23 11:58:43 JST: Xcode Upload succeeded",
+    "review": "Prepare for Submission created; release and review text entered and Save initiated. Session expired on reload, attachment and build selection not verified.",
+    "publication": "not submitted; previous 4.0.1 Ready for Distribution verified earlier",
+    "console": "https://appstoreconnect.apple.com/apps/6824852108/distribution/ios/version/inflight"
+  },
+  "validation": [
+    "Godot script compile, TCP integration, mobile UI and discovery tests: zero failures",
+    "41 catalog strings x 5 locales; runtime language fallback and layout tests: zero failures",
+    "bundletool validate and dump manifest passed; Android upload certificate matches previous release",
+    "iOS signed archive and IPA valid; 5 locales confirmed in main Info.plist",
+    "Duo runtime verified on 4.0.2 source; 4.0.3 physical device and simulator localization not reverified"
+  ]
+}
