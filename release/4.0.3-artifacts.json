@@ -49,13 +49,17 @@
     "upload": "2026-12-23 11:58:43 JST: Xcode Upload succeeded",
     "review": "Prepare for Submission created; release and review text entered and Save initiated. Session expired on reload, attachment and build selection not verified.",
     "publication": "not submitted; previous 4.0.1 Ready for Distribution verified earlier",
-    "console": "https://appstoreconnect.apple.com/apps/6824852108/distribution/ios/version/inflight"
+    "console": "https://appstoreconnect.apple.com/apps/6824852108/distribution/ios/version/inflight",
+    "simulator_evidence": [
+      "/Users/shinriyo/development/godot_proj/GodotRemote/godot4/build/releases/4.0.3/duo-localization-ja.png",
+      "/Users/shinriyo/development/godot_proj/GodotRemote/godot4/build/releases/4.0.3/duo-localization-fallback.png"
+    ]
   },
   "validation": [
     "Godot script compile, TCP integration, mobile UI and discovery tests: zero failures",
     "41 catalog strings x 5 locales; runtime language fallback and layout tests: zero failures",
     "bundletool validate and dump manifest passed; Android upload certificate matches previous release",
     "iOS signed archive and IPA valid; 5 locales confirmed in main Info.plist",
-    "Duo runtime verified on 4.0.2 source; 4.0.3 physical device and simulator localization not reverified"
+    "Duo runtime verified on 4.0.2 source. 4.0.3 release PCK exercised on the same native simulator build: Japanese rendering and French-to-English fallback visually checked. Physical devices remain unverified."
   ]
 }
