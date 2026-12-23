@@ -142,7 +142,7 @@ GodotRemote.send_user_data("score", 100)
 | カスタム入力シーン転送、旧通知／統計UI、旧API互換 | 未移植 |
 | iPhone用アプリ | ARM64ビルド・開発用署名・iPhone 15 Pro Maxへのインストールとデモの実操作を確認 |
 | iPhone向けUI | 最大表示・設定切替・入力分離を含む24項目をヘッドレス検証。実機縦画面で長いゲーム名の表示・選択・接続を確認 |
-| ストア公開 | 4.0.1のApp Store・Google Play掲載を2026-11-16の[公開記録](https://github.com/shinriyo/GodotRemote/releases/tag/v4.0.1)で確認。4.0.2はGitHubソースリリース |
+| ストア公開 | 4.0.1のApp Store・Google Play掲載を2026-11-16の[公開記録](https://github.com/shinriyo/GodotRemote/releases/tag/v4.0.1)で確認。4.0.3はストア更新準備中 |
 
 ## ヘッドレス検証
 
@@ -180,4 +180,8 @@ iPhone 15 Pro MaxとMac上のGodot 4.7.2デモで、Bonjour一覧からの選択
 
 有料版はアプリの購入であり、寄付を募る仕組みではありません。無料のソース配布にも元作者の著作権表記とライセンスを保持します。
 
-4.0.1は[App Store](https://apps.apple.com/jp/app/shinriyo-remote-for-godot-4/id6824852108)および[Google Play](https://play.google.com/store/apps/details?id=org.godotremote.client4)での公開記録があります。4.0.2はGitHubで配布するソースです。[GitHubリリース](https://github.com/shinriyo/GodotRemote/releases)を参照してください。サーバーは4.0.1と同じTCP方式で接続できます。
+4.0.1は[App Store](https://apps.apple.com/jp/app/shinriyo-remote-for-godot-4/id6824852108)および[Google Play](https://play.google.com/store/apps/details?id=org.godotremote.client4)での公開記録があります。4.0.3はiPhone Duo・Swift Package Manager・Android API 37・5言語のUIを含む更新版です。[GitHubリリース](https://github.com/shinriyo/GodotRemote/releases)を参照してください。サーバーは4.0.1と同じTCP方式で接続できます。
+
+## 表示言語とAndroid 17
+
+日本語・英語・中国語（簡体字）・韓国語・ベトナム語に対応し、端末の言語設定に従います。未対応言語は英語です。Android 17以降では接続時にローカルネットワークのアクセス許可が必要です。Android API 37のビルド手順は [Android API 37](../release/android-api37.md) を参照してください。

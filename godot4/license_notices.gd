@@ -23,7 +23,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE."""
 
 static func full_text() -> String:
-	var text := "Tested with Godot 4.7.2. Other Godot 4.x versions have not been verified.\n\nIndependent software by SHINRIYO. Not affiliated with or endorsed by Godot Engine or the original Godot Remote author.\n\nOriginal Godot Remote — DmitriySalnikov\nhttps://github.com/DmitriySalnikov/GodotRemote\n\n" + ORIGINAL_LICENSE
+	var text := TranslationServer.translate("Tested with Godot 4.7.2. Other Godot 4.x versions have not been verified.") + "\n\n" + TranslationServer.translate("Independent software by SHINRIYO. Not affiliated with or endorsed by Godot Engine or the original Godot Remote author.") + "\n\nOriginal Godot Remote — DmitriySalnikov\nhttps://github.com/DmitriySalnikov/GodotRemote\n\n" + ORIGINAL_LICENSE
 	text += "\n\nGodot Engine\nhttps://godotengine.org/license\nSource: https://github.com/godotengine/godot\nVersion: " + Engine.get_version_info().string + "\n\n" + Engine.get_license_text()
 	text += "\n\nThird-party component notices\n"
 	for component in Engine.get_copyright_info():

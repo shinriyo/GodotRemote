@@ -34,6 +34,13 @@ var _license_margin := MarginContainer.new()
 func _ready() -> void:
 	if _needs_lan_permission():
 		get_tree().on_request_permissions_result.connect(_on_lan_permission_result)
+	# Godot selects the device locale; unsupported languages use English.
+	var ui_theme := Theme.new()
+	var ui_font := SystemFont.new()
+	ui_font.font_names = PackedStringArray(["Noto Sans", "Noto Sans CJK JP", "Hiragino Sans", "PingFang SC", "Apple SD Gothic Neo"])
+	ui_font.allow_system_fallback = true
+	ui_theme.default_font = ui_font
+	theme = ui_theme
 	add_child(client)
 	DisplayServer.screen_set_keep_on(true)
 	if OS.has_feature("mobile"):
@@ -56,7 +63,7 @@ func _ready() -> void:
 	server_picker.fit_to_longest_item = false
 	server_picker.clip_text = true
 	server_picker.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	server_picker.add_item("Find a running game…")
+	server_picker.add_item(tr("Find a running game…"))
 	server_picker.disabled = true
 	server_picker.item_selected.connect(_server_selected)
 	server_picker.get_popup().about_to_popup.connect(_fit_server_popup)
@@ -64,7 +71,7 @@ func _ready() -> void:
 	discovery_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_settings_column.add_child(discovery_status)
 	discovery.servers_changed.connect(_servers_changed)
-	discovery.status_changed.connect(func(message): discovery_status.text = message)
+	discovery.status_changed.connect(func(message): discovery_status.text = tr(message))
 	discovery.window_geometry_changed.connect(_window_geometry_changed)
 	add_child(discovery)
 	var toolbar := VBoxContainer.new()
@@ -73,10 +80,10 @@ func _ready() -> void:
 	_form_rows.append(host_row)
 	toolbar.add_child(host_row)
 	var host_label := Label.new()
-	host_label.text = "Host"
+	host_label.text = tr("Host")
 	host_label.custom_minimum_size.x = 92
 	host_row.add_child(host_label)
-	host.placeholder_text = "PC IP or hostname"
+	host.placeholder_text = tr("PC IP or hostname")
 	host.clear_button_enabled = true
 	host.text = "" if OS.has_feature("mobile") else "127.0.0.1"
 	host.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -87,14 +94,14 @@ func _ready() -> void:
 	host_row.add_child(host_field)
 	host_field.add_child(host)
 	var host_paste_button := Button.new()
-	host_paste_button.text = "Paste"
+	host_paste_button.text = tr("Paste")
 	host_paste_button.pressed.connect(func(): _paste_into_field(host))
 	host_field.add_child(host_paste_button)
 	var port_row := BoxContainer.new()
 	_form_rows.append(port_row)
 	toolbar.add_child(port_row)
 	var port_label := Label.new()
-	port_label.text = "Port"
+	port_label.text = tr("Port")
 	port_label.custom_minimum_size.x = 92
 	port_row.add_child(port_label)
 	port.min_value = 1
@@ -107,10 +114,10 @@ func _ready() -> void:
 	_form_rows.append(password_row)
 	toolbar.add_child(password_row)
 	var password_label := Label.new()
-	password_label.text = "Password"
+	password_label.text = tr("Password")
 	password_label.custom_minimum_size.x = 92
 	password_row.add_child(password_label)
-	password.placeholder_text = "Password"
+	password.placeholder_text = tr("Password")
 	password.clear_button_enabled = true
 	password.secret = true
 	password.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -127,26 +134,26 @@ func _ready() -> void:
 	var eye_off_icon: Texture2D = load("res://eye_off.svg")
 	password_visibility_button.icon = eye_icon
 	password_visibility_button.custom_minimum_size.x = 52
-	password_visibility_button.tooltip_text = "Show or hide password"
+	password_visibility_button.tooltip_text = tr("Show or hide password")
 	password_visibility_button.pressed.connect(func():
 		password.secret = not password.secret
 		password_visibility_button.icon = eye_icon if password.secret else eye_off_icon
 	)
 	password_actions.add_child(password_visibility_button)
 	var password_paste_button := Button.new()
-	password_paste_button.text = "Paste"
+	password_paste_button.text = tr("Paste")
 	password_paste_button.pressed.connect(func(): _paste_into_field(password))
 	password_actions.add_child(password_paste_button)
 	var action_row := HBoxContainer.new()
 	toolbar.add_child(action_row)
-	connect_button.text = "Connect"
+	connect_button.text = tr("Connect")
 	connect_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	connect_button.icon = load("res://connect.svg")
 	connect_button.modulate = Color("#86e6ad")
 	connect_button.pressed.connect(_connect_pressed)
 	action_row.add_child(connect_button)
 	var disconnect_button := Button.new()
-	disconnect_button.text = "Disconnect"
+	disconnect_button.text = tr("Disconnect")
 	disconnect_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	disconnect_button.icon = load("res://disconnect.svg")
 	disconnect_button.modulate = Color("#f28b8b")
@@ -154,14 +161,14 @@ func _ready() -> void:
 	disconnect_button.pressed.connect(func(): client.disconnect_from_host())
 	action_row.add_child(disconnect_button)
 	var licenses_button := Button.new()
-	licenses_button.text = "About"
-	licenses_button.tooltip_text = "App information and licenses"
+	licenses_button.text = tr("About")
+	licenses_button.tooltip_text = tr("App information and licenses")
 	licenses_button.flat = true
 	licenses_button.add_theme_font_size_override("font_size", 14)
 	licenses_button.custom_minimum_size = Vector2(64, 44)
 	licenses_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	licenses_button.pressed.connect(func(): license_panel.show(); get_viewport().gui_release_focus())
-	status.text = "Enter the Mac/PC address on the same local network."
+	status.text = tr("Enter the Mac/PC address on the same local network.")
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_settings_column.add_child(status)
 	screen.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -171,7 +178,7 @@ func _ready() -> void:
 	layout.add_child(screen)
 	_settings_column.add_child(licenses_button)
 	_settings_controls.assign([server_picker, discovery_status, toolbar, status, licenses_button])
-	settings_button.text = "Settings"
+	settings_button.text = tr("Settings")
 	settings_button.custom_minimum_size = Vector2(96, 48)
 	settings_button.size = Vector2(96, 48)
 	settings_button.focus_mode = Control.FOCUS_NONE
@@ -185,13 +192,13 @@ func _ready() -> void:
 		host.text = saved.get_value("connection", "host", host.text)
 		port.value = saved.get_value("connection", "port", port.value)
 	client.connected.connect(func():
-		status.text = "Connected — waiting for video"
+		status.text = tr("Connected — waiting for video")
 		connect_button.hide()
 		disconnect_button.show()
 		_show_settings(false)
 	)
 	client.disconnected.connect(func(reason):
-		status.text = reason
+		status.text = tr(reason)
 		screen.texture = null
 		_active_pointers.clear()
 		_active_keys.clear()
@@ -225,12 +232,12 @@ func _build_license_panel() -> void:
 	notices.text = preload("res://license_notices.gd").full_text()
 	column.add_child(notices)
 	var privacy := Button.new()
-	privacy.text = "Privacy Policy"
+	privacy.text = tr("Privacy Policy")
 	privacy.custom_minimum_size.y = 48
-	privacy.pressed.connect(func(): OS.shell_open("https://shinriyo-remote.netlify.app/privacy-en.html"))
+	privacy.pressed.connect(func(): OS.shell_open(_privacy_url()))
 	column.add_child(privacy)
 	var close := Button.new()
-	close.text = "Close"
+	close.text = tr("Close")
 	close.custom_minimum_size.y = 48
 	close.pressed.connect(func(): license_panel.hide(); get_viewport().gui_release_focus())
 	column.add_child(close)
@@ -244,7 +251,7 @@ func _show_settings(show_panel: bool) -> void:
 	_settings_scroll.visible = show_panel
 	_update_safe_area()
 	settings_button.visible = client.authenticated
-	settings_button.text = "Hide" if show_panel else "Settings"
+	settings_button.text = tr("Hide") if show_panel else tr("Settings")
 	get_viewport().gui_release_focus()
 	DisplayServer.virtual_keyboard_hide()
 
@@ -265,22 +272,22 @@ func _on_lan_permission_result(permission: String, granted: bool) -> void:
 		# Revalidate the current address in case it changed during the prompt.
 		_connect_pressed()
 	else:
-		status.text = "To connect to your Mac/PC, allow Nearby devices in Android Settings → Apps → SHINRIYO Remote for Godot 4 → Permissions."
+		status.text = tr("To connect to your Mac/PC, allow Nearby devices in Android Settings → Apps → SHINRIYO Remote for Godot 4 → Permissions.")
 		connect_button.disabled = false
 
 func _connect_pressed() -> void:
 	if _waiting_for_lan_permission:
 		return
 	if "://" in host.text:
-		status.text = "Use your Mac/PC local IP address, not a web URL."
+		status.text = tr("Use your Mac/PC local IP address, not a web URL.")
 		return
 	if host.text.strip_edges().is_empty():
-		status.text = "Enter the Mac/PC IP address or hostname first."
+		status.text = tr("Enter the Mac/PC IP address or hostname first.")
 		return
 	if _needs_lan_permission():
 		_waiting_for_lan_permission = true
 		if not _request_lan_permission():
-			status.text = "Allow local network access to connect."
+			status.text = tr("Allow local network access to connect.")
 			return
 		_waiting_for_lan_permission = false
 	_connect_with_current_address()
@@ -291,7 +298,7 @@ func _connect_with_current_address() -> void:
 	saved.set_value("connection", "port", int(port.value))
 	saved.save("user://connection.cfg")
 	var error := client.connect_to_host(host.text.strip_edges(), int(port.value), password.text)
-	status.text = "Connecting…" if error == OK else error_string(error)
+	status.text = tr("Connecting…") if error == OK else tr("Connection failed: %s") % error_string(error)
 	connect_button.disabled = error == OK
 	get_viewport().gui_release_focus()
 	DisplayServer.virtual_keyboard_hide()
@@ -299,19 +306,19 @@ func _connect_with_current_address() -> void:
 func _paste_into_field(field: LineEdit) -> void:
 	var clipboard := DisplayServer.clipboard_get()
 	if clipboard.is_empty():
-		status.text = "Clipboard is empty."
+		status.text = tr("Clipboard is empty.")
 		return
 	field.text = clipboard
 	field.caret_column = field.text.length()
 	_paste_target = field
-	status.text = "Pasted."
+	status.text = tr("Pasted.")
 
 func _frame_received(image: Image) -> void:
 	if screen.texture is ImageTexture and screen.texture.get_size() == Vector2(image.get_size()):
 		screen.texture.update(image)
 	else:
 		screen.texture = ImageTexture.create_from_image(image)
-	status.text = "Connected — %d × %d" % [image.get_width(), image.get_height()]
+	status.text = tr("Connected — %d × %d") % [image.get_width(), image.get_height()]
 
 func _image_rect() -> Rect2:
 	if not screen.texture or screen.size.x <= 0 or screen.size.y <= 0:
@@ -537,7 +544,7 @@ func _servers_changed(servers: Array) -> void:
 		selected_id = _discovered[server_picker.selected - 1].id
 	_discovered = servers
 	server_picker.clear()
-	server_picker.add_item("Select a running game…")
+	server_picker.add_item(tr("Select a running game…"))
 	for entry in servers:
 		server_picker.add_item(_server_label(entry))
 		server_picker.set_item_tooltip(server_picker.item_count - 1, "%s:%d" % [entry.host, entry.port])
@@ -583,3 +590,8 @@ func _clamp_server_popup() -> void:
 		var minimum := Vector2i(_last_layout.position.ceil())
 		var maximum := Vector2i(_last_layout.end.floor()) - popup.size
 		popup.position = popup.position.clamp(minimum, maximum.max(minimum))
+
+func _privacy_url() -> String:
+	var language := TranslationServer.get_locale().get_slice("_", 0)
+	var pages := {"ja": "privacy.html", "en": "privacy-en.html", "zh": "privacy-zh-Hans.html", "ko": "privacy-ko.html", "vi": "privacy-vi.html"}
+	return "https://shinriyo-remote.netlify.app/" + pages.get(language, "privacy-en.html")

@@ -24,3 +24,7 @@ sensors/enable_gravity=true
 sensors/enable_gyroscope=true
 sensors/enable_magnetometer=true
 pointing/emulate_mouse_from_touch=true
+
+[internationalization]
+locale/fallback="en"
+locale/translations=PackedStringArray("res://localization/ui.en.translation", "res://localization/ui.ja.translation", "res://localization/ui.zh_CN.translation", "res://localization/ui.ko.translation", "res://localization/ui.vi.translation")

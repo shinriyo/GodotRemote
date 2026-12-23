@@ -48,3 +48,6 @@ godot4/build/
 
 # Generated Godot Android Gradle template
 godot4/android/
+
+# Godot CSV translation import outputs
+godot4/localization/*.translation

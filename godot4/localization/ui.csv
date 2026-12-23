@@ -1,0 +1,42 @@
+keys,en,ja,zh_CN,ko,vi
+Find a running game…,Find a running game…,実行中のゲームを検索…,查找运行中的游戏…,실행 중인 게임 찾기…,Tìm trò chơi đang chạy…
+Select a running game…,Select a running game…,実行中のゲームを選択…,选择运行中的游戏…,실행 중인 게임 선택…,Chọn trò chơi đang chạy…
+Host,Host,ホスト,主机,호스트,Máy chủ
+PC IP or hostname,PC IP or hostname,PCのIPまたはホスト名,电脑 IP 或主机名,PC IP 또는 호스트 이름,IP hoặc tên máy tính
+Paste,Paste,貼り付け,粘贴,붙여넣기,Dán
+Port,Port,ポート,端口,포트,Cổng
+Password,Password,パスワード,密码,비밀번호,Mật khẩu
+Show or hide password,Show or hide password,パスワードを表示／非表示,显示或隐藏密码,비밀번호 표시/숨기기,Hiện hoặc ẩn mật khẩu
+Connect,Connect,接続,连接,연결,Kết nối
+Disconnect,Disconnect,切断,断开,연결 해제,Ngắt kết nối
+About,About,このアプリについて,关于,앱 정보,Giới thiệu
+App information and licenses,App information and licenses,アプリ情報とライセンス,应用信息和许可证,앱 정보 및 라이선스,Thông tin và giấy phép
+Enter the Mac/PC IP address or a public hostname.,Enter the Mac/PC IP address or a public hostname.,Mac／PCのIPアドレスまたは公開ホスト名を入力してください。,请输入 Mac/电脑的 IP 地址或公共主机名。,Mac/PC의 IP 주소 또는 공용 호스트 이름을 입력하세요.,Nhập địa chỉ IP của Mac/PC hoặc tên máy chủ công khai.
+Settings,Settings,設定,设置,설정,Cài đặt
+Hide,Hide,閉じる,隐藏,숨기기,Ẩn
+Connected — waiting for video,Connected — waiting for video,接続済み — 映像を待っています,已连接 — 等待画面,연결됨 — 영상 대기 중,Đã kết nối — đang chờ hình ảnh
+Privacy Policy,Privacy Policy,プライバシーポリシー,隐私政策,개인정보 처리방침,Chính sách quyền riêng tư
+Close,Close,閉じる,关闭,닫기,Đóng
+Enter the Mac/PC IP address or hostname first.,Enter the Mac/PC IP address or hostname first.,先にMac／PCのIPアドレスまたはホスト名を入力してください。,请先输入 Mac/电脑的 IP 地址或主机名。,먼저 Mac/PC의 IP 주소 또는 호스트 이름을 입력하세요.,"Trước tiên, hãy nhập địa chỉ IP hoặc tên máy tính Mac/PC."
+Connecting…,Connecting…,接続中…,正在连接…,연결 중…,Đang kết nối…
+Connection failed: %s,Connection failed: %s,接続できませんでした：%s,连接失败：%s,연결 실패: %s,Kết nối thất bại: %s
+Clipboard is empty.,Clipboard is empty.,クリップボードが空です。,剪贴板为空。,클립보드가 비어 있습니다.,Bộ nhớ tạm trống.
+Pasted.,Pasted.,貼り付けました。,已粘贴。,붙여넣었습니다.,Đã dán.
+Connected — %d × %d,Connected — %d × %d,接続済み — %d × %d,已连接 — %d × %d,연결됨 — %d × %d,Đã kết nối — %d × %d
+Disconnected while app is in background,Disconnected while app is in background,アプリがバックグラウンドになったため切断しました,应用进入后台，连接已断开,앱이 백그라운드로 전환되어 연결이 끊겼습니다,Đã ngắt kết nối khi ứng dụng chuyển sang nền
+Disconnected,Disconnected,切断しました,已断开连接,연결이 끊겼습니다,Đã ngắt kết nối
+"Connection closed or timed out; check address, port and password","Connection closed or timed out; check address, port and password",接続が切断またはタイムアウトしました。アドレス・ポート・パスワードを確認してください,连接已关闭或超时；请检查地址、端口和密码,"연결이 종료되었거나 시간이 초과되었습니다. 주소, 포트, 비밀번호를 확인하세요","Kết nối đã đóng hoặc hết thời gian chờ; hãy kiểm tra địa chỉ, cổng và mật khẩu"
+Protocol version mismatch,Protocol version mismatch,通信プロトコルのバージョンが一致しません,通信协议版本不匹配,통신 프로토콜 버전이 일치하지 않습니다,Phiên bản giao thức không khớp
+Automatic discovery is available in the iPhone app. You can also enter an address.,Automatic discovery is available in the iPhone app. You can also enter an address.,自動検索はiPhoneアプリで利用できます。アドレスを直接入力することもできます。,iPhone 应用支持自动发现。您也可以直接输入地址。,iPhone 앱에서 자동 검색을 사용할 수 있습니다. 주소를 직접 입력할 수도 있습니다.,Ứng dụng iPhone hỗ trợ tự động tìm kiếm. Bạn cũng có thể nhập địa chỉ.
+Searching for games on the same Wi-Fi…,Searching for games on the same Wi-Fi…,同じWi-Fi上のゲームを検索中…,正在查找同一 Wi-Fi 上的游戏…,같은 Wi-Fi의 게임 검색 중…,Đang tìm trò chơi trên cùng Wi-Fi…
+Discovery unavailable. Enter the Mac/PC address manually.,Discovery unavailable. Enter the Mac/PC address manually.,自動検索を利用できません。Mac／PCのアドレスを入力してください。,无法自动发现。请手动输入 Mac/电脑地址。,자동 검색을 사용할 수 없습니다. Mac/PC 주소를 직접 입력하세요.,Không thể tự động tìm kiếm. Hãy nhập địa chỉ Mac/PC.
+No discovery response. Check Local Network permission or enter an address.,No discovery response. Check Local Network permission or enter an address.,検索への応答がありません。ローカルネットワークの許可を確認するか、アドレスを入力してください。,未收到搜索响应。请检查本地网络权限或输入地址。,검색 응답이 없습니다. 로컬 네트워크 권한을 확인하거나 주소를 입력하세요.,Không có phản hồi tìm kiếm. Hãy kiểm tra quyền mạng cục bộ hoặc nhập địa chỉ.
+Discovery unavailable. Check Local Network permission or enter an address.,Discovery unavailable. Check Local Network permission or enter an address.,自動検索を利用できません。ローカルネットワークの許可を確認するか、アドレスを入力してください。,无法自动发现。请检查本地网络权限或输入地址。,자동 검색을 사용할 수 없습니다. 로컬 네트워크 권한을 확인하거나 주소를 입력하세요.,Không thể tự động tìm kiếm. Hãy kiểm tra quyền mạng cục bộ hoặc nhập địa chỉ.
+Searching… Run a game with Godot Remote enabled on your Mac.,Searching… Run a game with Godot Remote enabled on your Mac.,検索中… MacでGodot Remoteを有効にしたゲームを実行してください。,正在搜索… 请在 Mac 上运行已启用 Godot Remote 的游戏。,검색 중… Mac에서 Godot Remote가 활성화된 게임을 실행하세요.,Đang tìm… Hãy chạy trò chơi đã bật Godot Remote trên Mac.
+"Select a game, then press Connect.","Select a game, then press Connect.",ゲームを選択して「接続」を押してください。,请选择游戏，然后点击“连接”。,게임을 선택한 후 연결을 누르세요.,Chọn trò chơi rồi nhấn Kết nối.
+Tested with Godot 4.7.2. Other Godot 4.x versions have not been verified.,Tested with Godot 4.7.2. Other Godot 4.x versions have not been verified.,Godot 4.7.2で動作確認済みです。他のGodot 4.xは未検証です。,已在 Godot 4.7.2 上测试。其他 Godot 4.x 版本尚未验证。,Godot 4.7.2에서 테스트했습니다. 다른 Godot 4.x 버전은 검증되지 않았습니다.,Đã kiểm tra với Godot 4.7.2. Các phiên bản Godot 4.x khác chưa được xác minh.
+Independent software by SHINRIYO. Not affiliated with or endorsed by Godot Engine or the original Godot Remote author.,Independent software by SHINRIYO. Not affiliated with or endorsed by Godot Engine or the original Godot Remote author.,SHINRIYOによる独立したソフトウェアです。Godot Engineおよび元のGodot Remote作者とは提携しておらず、公認製品ではありません。,本软件由 SHINRIYO 独立开发，与 Godot Engine 或原 Godot Remote 作者无关联，也未获其认可。,SHINRIYO가 독립적으로 개발한 소프트웨어입니다. Godot Engine 또는 원작 Godot Remote 개발자와 제휴하거나 공식 승인을 받은 제품이 아닙니다.,"Phần mềm độc lập của SHINRIYO, không liên kết với hoặc được chứng thực bởi Godot Engine hay tác giả Godot Remote gốc."
+Enter the Mac/PC address on the same local network.,Enter the Mac/PC address on the same local network.,同じローカルネットワーク上のMac/PCのアドレスを入力してください。,请输入同一局域网中的 Mac/PC 地址。,같은 로컬 네트워크에 있는 Mac/PC 주소를 입력하세요.,Nhập địa chỉ Mac/PC trên cùng mạng cục bộ.
+"Use your Mac/PC local IP address, not a web URL.",Enter your Mac/PC local IP address.,Mac/PCのローカルIPアドレスを入力してください。,请输入 Mac/PC 的本地 IP 地址。,Mac/PC의 로컬 IP 주소를 입력하세요.,Nhập địa chỉ IP cục bộ của Mac/PC.
+Allow local network access to connect.,Allow local network access to connect.,接続するにはローカルネットワークへのアクセスを許可してください。,请允许访问局域网以连接。,연결하려면 로컬 네트워크 접근을 허용하세요.,Cho phép truy cập mạng cục bộ để kết nối.
+"To connect to your Mac/PC, allow Nearby devices in Android Settings → Apps → SHINRIYO Remote for Godot 4 → Permissions.","To connect to your Mac/PC, allow Nearby devices in Android Settings → Apps → SHINRIYO Remote for Godot 4 → Permissions.",接続するにはAndroidの設定 → アプリ → SHINRIYO Remote for Godot 4 → 権限で「付近のデバイス」を許可してください。,要连接 Mac/PC，请在 Android 设置 → 应用 → SHINRIYO Remote for Godot 4 → 权限中允许“附近的设备”。,Mac/PC에 연결하려면 Android 설정 → 앱 → SHINRIYO Remote for Godot 4 → 권한에서 근처 기기를 허용하세요.,"Để kết nối Mac/PC, cho phép Thiết bị ở gần trong Cài đặt Android → Ứng dụng → SHINRIYO Remote for Godot 4 → Quyền."
