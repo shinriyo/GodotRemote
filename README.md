@@ -1,6 +1,6 @@
 # Godot Remote
 
-## Godot 4.7.2 port
+## Godot 4.8 / 4.7.2 port
 
 A new Godot 4 implementation is available in [`godot4/`](godot4/README.md), including the **SHINRIYO Remote Server for Godot 4** server add-on and an iPhone/Android/desktop client. It supports JPEG streaming, touch/mouse/keyboard input, mobile sensors, custom messages, and Bonjour discovery from the iPhone client to a Mac server. See the compatibility table there for features still requiring migration. The original Godot 3 sources below remain available; the two clients use different protocols.
 

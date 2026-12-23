@@ -3,6 +3,7 @@
 import os
 from pathlib import Path
 import plistlib
+import re
 import sys
 root = Path(__file__).resolve().parents[1]
 export = Path(sys.argv[1])
@@ -39,8 +40,15 @@ if package_id not in settings:
                  f"\n                {build_id},")
     insert_after("isa = PBXNativeTarget;",
                  f"\n            packageProductDependencies = ({product_id},);")
-    insert_after("isa = PBXProject;",
-                 f"\n            packageReferences = ({package_id},);")
+    # Godot 4.8 has an existing packageReferences array, even with no packages.
+    refs = re.compile(r"(\bpackageReferences\s*=\s*\()")
+    if refs.search(settings):
+        settings, count = refs.subn(r"\g<1>" + f"\n                {package_id},", settings)
+        if count != 1:
+            raise SystemExit("Unexpected packageReferences in Godot iOS project")
+    else:
+        insert_after("isa = PBXProject;",
+                     f"\n            packageReferences = ({package_id},);")
     insert_after("/* End PBXProject section */", f"""
         {package_id} = {{isa = XCLocalSwiftPackageReference; relativePath = "{relative_path}"; }};
         {product_id} = {{isa = XCSwiftPackageProductDependency; package = {package_id}; productName = RemoteBonjour; }};

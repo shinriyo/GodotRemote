@@ -40,7 +40,7 @@ func _run() -> void:
 		check(ui.connect_button.text == tr("Connect"), "connect text")
 		var privacy_page: String = {"en": "privacy-en.html", "ja": "privacy.html", "zh_CN": "privacy-zh-Hans.html", "ko": "privacy-ko.html", "vi": "privacy-vi.html"}.get(locale, "privacy-en.html")
 		check(ui._privacy_url().ends_with(privacy_page), "privacy page language")
-		check(preload("res://license_notices.gd").full_text().begins_with(tr("Tested with Godot 4.7.2. Other Godot 4.x versions have not been verified.")), "about translation")
+		check(preload("res://license_notices.gd").full_text().begins_with(tr("Tested with Godot 4.7.2 and 4.8. Other Godot 4.x versions have not been verified.")), "about translation")
 		ui.host.text = ""
 		ui._connect_pressed()
 		check(ui.status.text == tr("Enter the Mac/PC IP address or hostname first."), "validation text")

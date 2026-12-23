@@ -1,6 +1,6 @@
-# SHINRIYO Remote for Godot 4 — Godot 4.7.2向け
+# SHINRIYO Remote for Godot 4 — Godot 4.8 / 4.7.2対応
 
-Godot 4向けのサーバーアドオンと、新しいiPhone／Android／デスクトップクライアントです。標準GodotのGDScript APIで実装しているため、エンジン本体やC++ライブラリのビルドは不要です。Godot 4.7.2で動作確認済みです。他のGodot 4.xは未検証で、対応する最低バージョンは未確定です。
+Godot 4向けのサーバーアドオンと、新しいiPhone／Android／デスクトップクライアントです。標準GodotのGDScript APIで実装しているため、エンジン本体やC++ライブラリのビルドは不要です。Godot 4.7.2と4.8で動作確認済みです。他のGodot 4.xは未検証で、対応する最低バージョンは未確定です。
 
 旧Godot 3版のネイティブモジュールを全機能移植したものではありません。基本的な遠隔操作を新しい通信方式で実装した開発版です。旧クライアント・旧APIとは互換性がありません。
 
@@ -8,7 +8,7 @@ Godot 4向けのサーバーアドオンと、新しいiPhone／Android／デス
 
 サーバープラグインの正式名称は **SHINRIYO Remote Server for Godot 4** です。
 
-1. このディレクトリの `addons/godot_remote` を、対象Godot 4プロジェクトの `addons/` にコピーします。
+1. [Godot Asset Store](https://store.godotengine.org/asset/shinriyo/shinriyo-remote-server/)から無料アドオンを入手できます。既存公開版の登録対応範囲は4.7.2です。このソースの4.8対応アドオンを手動導入する場合は `addons/godot_remote` をゲーム側の `addons/` へコピーします。
 2. 「プロジェクト設定 → プラグイン」で **SHINRIYO Remote Server for Godot 4** を有効にします。
 3. 必要に応じて「プロジェクト設定」の `godot_remote/server` を設定します。
 4. ゲームを実行します。実行中のルートViewportを転送します。
@@ -28,7 +28,7 @@ Godot 4向けのサーバーアドオンと、新しいiPhone／Android／デス
 
 ## スマホ／PCのクライアント
 
-このディレクトリの `project.godot` をGodot 4.7.2で開いて実行します。**クライアント側でサーバープラグインを有効化する必要はありません。**
+このディレクトリの `project.godot` をGodot 4.8（または4.7.2）で開いて実行します。**クライアント側でサーバープラグインを有効化する必要はありません。**
 
 - iPhoneでは、同じネットワーク内のMacで実行中のゲームが一覧に表示されます。ゲームを選ぶと接続先が自動入力されるので、必要ならパスワードを入力してConnectを押します。
 - Android／デスクトップ、または検出できない場合は、PCのIPアドレスとポートを手入力できます。
@@ -37,13 +37,13 @@ Godot 4向けのサーバーアドオンと、新しいiPhone／Android／デス
 - Androidでは加速度・重力・ジャイロ・磁力センサーを30Hzで送ります。実際の値の取得可否は端末に依存します。
 - Disconnectで切断できます。切断・タイムアウト時は、押したままの入力とセンサー値をPC側で解除します。
 
-### Android APK
+### Android AAB
 
-`export_presets.cfg` にAndroidプリセットがあります。Godot 4.7.2のエクスポートテンプレート、Android SDK、JDKを設定した環境で、次のコマンドでデバッグAPKを生成します。
+`export_presets.cfg` にAndroidプリセットがあります。Godot 4.8に対応するエクスポートテンプレート、Android SDK 37、JDK 17を用意し、[API 37用のテンプレート準備手順](../release/android-api37.md)を実行します。次のコマンドでAndroid App Bundleを生成します。
 
 ```sh
 mkdir -p build
-godot --headless --audio-driver Dummy --path . --export-debug Android build/GodotRemote4.apk
+godot --headless --audio-driver Dummy --path . --export-release Android build/GodotRemote4.aab
 ```
 
 パッケージ名は `org.godotremote.client4` です。ARM64端末とx86_64エミュレーターを対象にしています。旧版アプリとは別パッケージです。ストア公開用の署名・リリース設定は含みません。
@@ -83,7 +83,7 @@ iPhone Duo Simulatorで、外側画面・全開・半開き・回転・外側画
 
 ### 再ビルドと開発用インストール
 
-MacにXcodeとGodot 4.7.2のiOSエクスポートテンプレートが必要です。
+MacにXcodeとGodot 4.8のiOSエクスポートテンプレートが必要です。Godot 4.7.2を利用する場合は対応するテンプレートを用意して `GODOT_BIN` にその実行ファイルを指定してください。
 
 ```sh
 sh scripts/export_ios.sh
